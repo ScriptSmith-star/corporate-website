@@ -1,0 +1,3 @@
+"use server";
+import { redirect } from "next/navigation"; import { eq } from "drizzle-orm"; import { getCurrentUser, audit } from "@/lib/auth"; import { getDb } from "@/db"; import { media } from "@/db/schema";
+export async function updateMediaAltAction(fd:FormData){ const r=await getCurrentUser(); if(!r) redirect("/admin/login"); const id=Number(fd.get("id")); const alt=String(fd.get("alt")||"").trim(); if(!alt) redirect("/admin/media?error=alt-required"); const db=getDb(); await db.update(media).set({alt,decorative:false}).where(eq(media.id,id)); await audit(r.user.id,"update","media",id,"Alt text updated"); redirect("/admin/media?saved=1"); }

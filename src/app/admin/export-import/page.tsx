@@ -1,0 +1,18 @@
+import { redirect } from "next/navigation"; import { getCurrentUser } from "@/lib/auth"; import { importContentAction, resetDemoAction } from "../actions"; import { isDemo } from "@/lib/env"; import ConfirmButton from "@/components/ConfirmButton";
+export const dynamic="force-dynamic";
+export default async function ExportImportPage({searchParams}:{searchParams:Promise<{error?:string,imported?:string}>}){
+  const sp=await searchParams; const r=await getCurrentUser(); if(!r) redirect("/admin/login"); if(r.user.role!=="admin") redirect("/admin?error=admin-only"); const demo=isDemo();
+  return (<div><h1 className="font-serif text-3xl text-ink font-semibold">Export / Import</h1><p className="text-muted mt-2 max-w-2xl">Export all content as one schema-versioned JSON file (v1) with a media manifest. Import validates with zod first — run a dry run to see creates/updates before applying.</p>
+  {sp.error && <p role="alert" className="mt-4 bg-red-50 border border-red-200 text-red-900 rounded-xl p-4">{sp.error}</p>}{sp.imported && <p role="status" className="mt-4 bg-green-50 border border-green-200 text-green-900 rounded-xl p-4">{sp.imported}</p>}
+  <div className="grid lg:grid-cols-2 gap-6 mt-6 items-start">
+    <section className="bg-white border border-line rounded-2xl p-6"><h2 className="font-serif text-xl font-semibold">Export all content</h2><p className="text-muted text-sm mt-2">Includes settings, pages, services, case studies, posts, team, testimonials, jobs, media manifest, messages and redirects. {demo?"In demo mode the web export is disabled — use the CLI instead:":""}</p>
+    {demo? <p className="mt-4 bg-paper border border-line rounded-xl p-4 font-mono text-sm">npm run export-content<br/><span className="text-muted"># writes ./data/export.json</span></p> : <p className="mt-5"><a href="/api/admin/export" className="btn-primary !py-2.5">Download export JSON</a></p>}
+    <p className="text-xs text-muted mt-3">Media files themselves live in DATA_DIR/uploads — back up that folder together with the database (see README).</p></section>
+    <form action={importContentAction} className="bg-white border border-line rounded-2xl p-6 space-y-4"><h2 className="font-serif text-xl font-semibold">Import JSON</h2>
+      <div><label htmlFor="impf" className="block text-sm font-semibold mb-1.5">Export file (.json)</label><input id="impf" name="file" type="file" accept="application/json,.json" required className="field"/></div>
+      <fieldset><legend className="text-sm font-semibold mb-2">Mode</legend><label className="flex gap-2 items-center mb-1.5"><input type="radio" name="mode" value="dry" defaultChecked className="w-5 h-5 accent-[#0F766E]"/> Dry run (summary only, no changes)</label><label className="flex gap-2 items-center"><input type="radio" name="mode" value="apply" className="w-5 h-5 accent-[#0F766E]"/> Apply (upsert by ID)</label></fieldset>
+      <button className="btn-primary !py-2.5">Import</button>{demo&&<p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3">Import is disabled in demo mode.</p>}</form>
+  </div>
+  {demo && <form action={resetDemoAction} className="mt-6 bg-white border border-line rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4"><div><h2 className="font-serif text-xl font-semibold">Reset demo data</h2><p className="text-muted text-sm mt-1">Restores all seed content (messages, edits and uploads in the database are cleared).</p></div><ConfirmButton confirm="Reset all demo data to seed content? Your edits will be lost." className="btn-secondary text-red-700 border-red-300 !py-2.5">Reset demo data</ConfirmButton></form>}
+  </div>);
+}

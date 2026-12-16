@@ -1,0 +1,5 @@
+import { requestBaseUrl } from "@/lib/env";
+import { notFound } from "next/navigation"; import { getPage } from "@/lib/queries"; import { buildMetadata, breadcrumbJsonLd } from "@/lib/seo"; import { Breadcrumbs, JsonLd } from "@/components/ui"; import { renderMarkdown } from "@/lib/markdown";
+export const revalidate=3600;
+export async function generateMetadata(){ const pg:any=await getPage("privacy"); return buildMetadata({title:pg?.seo?.title||pg?.title||"privacy",description:pg?.seo?.description||"",path:"/privacy",ogMediaId:pg?.seo?.ogMediaId,noindex:false}); }
+export default async function Page(){ const base=await requestBaseUrl(); const pg:any=await getPage("privacy"); if(!pg) notFound(); const html=await renderMarkdown(pg.body||""); return (<><JsonLd data={breadcrumbJsonLd(base,[{name:"Home",path:"/"},{name:pg.title,path:"/privacy"}])}/><Breadcrumbs items={[{name:"Home",path:"/"},{name:pg.title,path:"/privacy"}]}/><section className="container-x py-10 md:py-16 max-w-[800px]"><h1 className="font-serif text-4xl text-ink font-semibold">{pg.title}</h1><div className="prose-meridian mt-8" dangerouslySetInnerHTML={{__html:html}}/></section></>); }

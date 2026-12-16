@@ -1,0 +1,13 @@
+# Example for a real domain with automatic HTTPS + compression.
+# Replace meridian.example with your domain, then: caddy reload --config Caddyfile
+# Or use docker-compose profile "https" with your own Caddyfile mount.
+meridian.example {
+	encode gzip
+	reverse_proxy web:3000
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+	log {
+		output stdout
+	}
+}

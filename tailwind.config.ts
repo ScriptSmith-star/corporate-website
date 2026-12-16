@@ -1,0 +1,2 @@
+import type { Config } from "tailwindcss";
+export default { content:["./src/**/*.{ts,tsx}"], theme:{extend:{colors:{ink:"#0E1B2C",navy:"#12263F",paper:"#FAF8F4",line:"#E5E0D6",muted:"#556070",tealbrand:"#0F766E",tealdark:"#115E59",amberbrand:"#B45309"},fontFamily:{sans:['"Inter Variable"','Inter','system-ui','sans-serif'],serif:['"Fraunces Variable"','Georgia','serif']}}}, plugins:[] } satisfies Config;
