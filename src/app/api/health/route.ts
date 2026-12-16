@@ -1,0 +1,2 @@
+import { getDb } from "@/db"; import fs from "fs"; import path from "path";
+export async function GET(){ let dbOk=false,dirOk=false; try{ const db:any=getDb(); await db.$client.execute("SELECT 1"); dbOk=true; }catch{} try{ const d=process.env.DATA_DIR||"./data"; fs.mkdirSync(path.join(d,"uploads"),{recursive:true}); fs.accessSync(d,fs.constants.W_OK); dirOk=true; }catch{} const ok=dbOk&&dirOk; return Response.json({ok,status:ok?"ok":"degraded",db:dbOk,dataDir:dirOk,time:new Date().toISOString()},{status:ok?200:503}); }

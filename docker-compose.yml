@@ -1,0 +1,25 @@
+services:
+  web:
+    build: .
+    environment:
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
+      DATABASE_URL: file:./data/app.db
+      DEMO_MODE: "true"
+      ADMIN_EMAIL: admin@meridian-group.example
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-MeridianDemo2026!}
+      ALLOW_INDEXING: "false"
+    volumes:
+      - meridian-data:/app/data
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+  caddy:
+    image: caddy:2-alpine
+    command: caddy reverse-proxy --from :80 --to web:3000
+    ports:
+      - "80:80"
+    depends_on:
+      - web
+    profiles: ["https"]
+volumes:
+  meridian-data:

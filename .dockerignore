@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+data/*.db
+data/*.db-*
+data/uploads/*
+data/export.json
+test-results
+playwright-report
+.lighthouseci
+coverage
+*.log
